@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>My Notes</h2>
+
+  <!-- Create Note -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">Create a new note</h5>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.title.label(class="form-label") }}
+          {{ form.title(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.content.label(class="form-label") }}
+          {{ form.content(class="form-control", rows="5") }}
+        </div>
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+    </div>
+  </div>
+
+  <!-- List Notes -->
+  {% if notes %}
+    <div class="row row-cols-1 g-3">
+      {% for n in notes %}
+        <div class="col">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ n.title }}</h5>
+              <p class="card-text" style="white-space: pre-wrap;">{{ n.content }}</p>
+              <p class="text-muted mb-2">
+                Updated: {{ n.updated_at.strftime("%Y-%m-%d %H:%M:%S") }} UTC
+              </p>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('edit_note', note_id=n.id) }}" class="btn btn-outline-secondary">Edit</a>
+                <form method="POST" action="{{ url_for('delete_note', note_id=n.id) }}" onsubmit="return confirm('Delete this note?');">
+                  {{ form.csrf_token }}
+                  <button type="submit" class="btn btn-outline-danger">Delete</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">No notes yet. Create your first note above.</p>
+  {% endif %}
+{% endblock %}
